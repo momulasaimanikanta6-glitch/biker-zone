@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ bike['name'] }} — Specs & Price | BikeZone{% endblock %}
+{% block content %}
+
+<section class="detail-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('bikes') }}">Bikes</a>
+            <span>/</span>
+            <a href="{{ url_for('bikes') }}?brand={{ bike['brand'] }}">{{ bike['brand'] }}</a>
+            <span>/</span>
+            <span>{{ bike['name'] }}</span>
+        </div>
+
+        <div class="detail-layout">
+            <div class="detail-gallery">
+                <div class="detail-img-wrap">
+                    <!-- ✅ FIXED IMAGE -->
+                    <img src="{{ bike['image_url'] }}"
+                         alt="{{ bike['name'] }}"
+                         id="mainImg"
+                         loading="lazy"
+                         onerror="this.onerror=null; this.src='/static/images/placeholder.svg';">
+
+                    <div class="detail-badges">
+                        <span class="badge-cat">{{ bike['category'] }}</span>
+                        {% if bike['abs'] %}<span class="badge-abs">ABS</span>{% endif %}
+                        <span class="badge-year">{{ bike['year'] }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('compare') }}?ids={{ bike['id'] }}" class="btn-compare-detail">⚖ Add to Compare</a>
+            </div>
+
+            <div class="detail-info">
+                <div class="detail-brand">{{ bike['brand'] }}</div>
+                <h1 class="detail-name">{{ bike['name'] }}</h1>
+                <p class="detail-desc">{{ bike['description'] }}</p>
+
+                <div class="detail-price-wrap">
+                    <span class="detail-price-label">Ex-Showroom Price</span>
+                    <div class="detail-price">₹{{ "{:,.0f}".format(bike['price']) }}</div>
+                    <span class="detail-price-note">*Price may vary by city</span>
+                </div>
+
+                <!-- QUICK SPECS -->
+                <div class="quick-specs">
+                    <div class="qs-item"><span class="qs-icon">⚙️</span><div><span class="qs-val">{{ bike['engine_cc'] }} cc</span><span class="qs-key">Engine</span></div></div>
+                    <div class="qs-item"><span class="qs-icon">⚡</span><div><span class="qs-val">{{ bike['power_bhp'] }} bhp</span><span class="qs-key">Max Power</span></div></div>
+                    <div class="qs-item"><span class="qs-icon">🔩</span><div><span class="qs-val">{{ bike['torque_nm'] }} Nm</span><span class="qs-key">Torque</span></div></div>
+                    <div class="qs-item"><span class="qs-icon">⛽</span><div><span class="qs-val">{{ bike['mileage_kmpl'] }} kmpl</span><span class="qs-key">Mileage</span></div></div>
+                    <div class="qs-item"><span class="qs-icon">🏎️</span><div><span class="qs-val">{{ bike['top_speed'] }} km/h</span><span class="qs-key">Top Speed</span></div></div>
+                    <div class="qs-item"><span class="qs-icon">⚖️</span><div><span class="qs-val">{{ bike['weight_kg'] }} kg</span><span class="qs-key">Weight</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SIMILAR BIKES -->
+{% if similar %}
+<section class="section section-dark">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Similar</span>
+            <h2 class="section-title">You May Also Like</h2>
+        </div>
+
+        <div class="bikes-grid">
+            {% for b in similar %}
+            <a href="{{ url_for('bike_detail', bike_id=b['id']) }}" class="bike-card">
+                <div class="bike-card-img">
+
+                    <!-- ✅ FIXED HERE -->
+                    <img src="{{ b['image_url'] }}"
+                         alt="{{ b['name'] }}"
+                         loading="lazy"
+                         onerror="this.onerror=null; this.src='/static/images/placeholder.svg';">
+
+                    <div class="bike-card-badge">{{ b['category'] }}</div>
+                </div>
+
+                <div class="bike-card-body">
+                    <div class="bike-card-brand">{{ b['brand'] }}</div>
+                    <h3 class="bike-card-name">{{ b['name'] }}</h3>
+
+                    <div class="bike-card-specs">
+                        <span class="spec-pill">{{ b['engine_cc'] }}cc</span>
+                        <span class="spec-pill">{{ b['power_bhp'] }}bhp</span>
+                    </div>
+
+                    <div class="bike-card-footer">
+                        <span class="bike-price">₹{{ "{:,.0f}".format(b['price']) }}</span>
+                        <span class="bike-cta">View →</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

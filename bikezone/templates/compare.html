@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% block title %}Compare Bikes — BikeZone{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-title">Compare Bikes</h1>
+        <p class="page-sub">Select up to 3 bikes to compare side-by-side</p>
+    </div>
+</section>
+
+<section class="compare-section">
+    <div class="container">
+
+        <!-- SELECTOR -->
+        <div class="compare-selectors">
+            {% for i in range(3) %}
+            <div class="compare-slot" id="slot{{ i }}">
+                <div class="slot-inner">
+
+                    {% if bikes[i] is defined %}
+                    <div class="slot-selected">
+
+                        <img src="{{ bikes[i]['image_url'] if bikes[i]['image_url'] else '/static/images/placeholder.svg' }}"
+                             alt="{{ bikes[i]['name'] }}"
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='/static/images/placeholder.svg';">
+
+                        <span>{{ bikes[i]['name'] }}</span>
+
+                        <a href="{{ url_for('compare') }}?{% for b in bikes %}{% if loop.index0 != i %}ids={{ b['id'] }}&{% endif %}{% endfor %}"
+                           class="slot-remove">✕</a>
+                    </div>
+
+                    {% else %}
+                    <div class="slot-empty">
+                        <span class="slot-plus">+</span>
+                        <span>Add Bike {{ i + 1 }}</span>
+
+                        <select class="slot-select" onchange="addBike(this.value)">
+                            <option value="">Select a bike...</option>
+                            {% for b in all_bikes %}
+                            <option value="{{ b['id'] }}">{{ b['brand'] }} {{ b['name'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if bikes|length >= 2 %}
+        <!-- COMPARISON TABLE -->
+        <div class="compare-table-wrap">
+            <table class="compare-table">
+
+                <thead>
+                    <tr>
+                        <th>Specification</th>
+
+                        {% for bike in bikes %}
+                        <th>
+                            <div class="compare-th-inner">
+
+                                <img src="{{ bike['image_url'] if bike['image_url'] else '/static/images/placeholder.svg' }}"
+                                     alt="{{ bike['name'] }}"
+                                     loading="lazy"
+                                     onerror="this.onerror=null; this.src='/static/images/placeholder.svg';">
+
+                                <span class="compare-bike-brand">{{ bike['brand'] }}</span>
+                                <span class="compare-bike-name">{{ bike['name'] }}</span>
+
+                            </div>
+                        </th>
+                        {% endfor %}
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- PRICE -->
+                    <tr class="compare-group">
+                        <td colspan="{{ bikes|length + 1 }}">💰 Price</td>
+                    </tr>
+                    <tr>
+                        <td>Ex-Showroom Price</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['price'] == bikes|map(attribute='price')|min %}best-val{% endif %}">
+                            ₹{{ "{:,.0f}".format(bike['price']) }}
+                            {% if bike['price'] == bikes|map(attribute='price')|min %}
+                            <span class="best-tag">Lowest</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- ENGINE -->
+                    <tr class="compare-group">
+                        <td colspan="{{ bikes|length + 1 }}">⚙️ Engine</td>
+                    </tr>
+                    <tr>
+                        <td>Displacement</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['engine_cc'] == bikes|map(attribute='engine_cc')|max %}best-val{% endif %}">
+                            {{ bike['engine_cc'] }} cc
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td>Max Power</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['power_bhp'] == bikes|map(attribute='power_bhp')|max %}best-val{% endif %}">
+                            {{ bike['power_bhp'] }} bhp
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td>Max Torque</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['torque_nm'] == bikes|map(attribute='torque_nm')|max %}best-val{% endif %}">
+                            {{ bike['torque_nm'] }} Nm
+                        </td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- PERFORMANCE -->
+                    <tr class="compare-group">
+                        <td colspan="{{ bikes|length + 1 }}">⚡ Performance</td>
+                    </tr>
+                    <tr>
+                        <td>Top Speed</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['top_speed'] == bikes|map(attribute='top_speed')|max %}best-val{% endif %}">
+                            {{ bike['top_speed'] }} km/h
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td>Mileage</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['mileage_kmpl'] == bikes|map(attribute='mileage_kmpl')|max %}best-val{% endif %}">
+                            {{ bike['mileage_kmpl'] }} kmpl
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td>Fuel Tank</td>
+                        {% for bike in bikes %}
+                        <td>{{ bike['fuel_tank_l'] }} L</td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- BUILD -->
+                    <tr class="compare-group">
+                        <td colspan="{{ bikes|length + 1 }}">⚖️ Build</td>
+                    </tr>
+                    <tr>
+                        <td>Kerb Weight</td>
+                        {% for bike in bikes %}
+                        <td class="{% if bike['weight_kg'] == bikes|map(attribute='weight_kg')|min %}best-val{% endif %}">
+                            {{ bike['weight_kg'] }} kg
+                        </td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- SAFETY -->
+                    <tr class="compare-group">
+                        <td colspan="{{ bikes|length + 1 }}">🛡️ Safety</td>
+                    </tr>
+                    <tr>
+                        <td>ABS</td>
+                        {% for bike in bikes %}
+                        <td>
+                            {% if bike['abs'] %}
+                            <span class="yes-badge">✓ Yes</span>
+                            {% else %}
+                            <span class="no-badge">✗ No</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+
+                    <!-- INFO -->
+                    <tr class="compare-group">
+                        <td colspan="{{ bikes|length + 1 }}">📋 Info</td>
+                    </tr>
+                    <tr>
+                        <td>Category</td>
+                        {% for bike in bikes %}
+                        <td>{{ bike['category'] }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <td>Year</td>
+                        {% for bike in bikes %}
+                        <td>{{ bike['year'] }}</td>
+                        {% endfor %}
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        {% elif bikes|length == 1 %}
+        <div class="compare-hint">
+            <p>👈 Add at least one more bike to compare!</p>
+        </div>
+
+        {% else %}
+        <div class="compare-hint">
+            <p>Select 2 or 3 bikes above to start comparing their specs.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addBike(id) {
+    if (!id) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const ids = params.getAll('ids');
+
+    if (!ids.includes(id) && ids.length < 3) {
+        ids.push(id);
+    }
+
+    window.location.href = '/compare?' + ids.map(i => 'ids=' + i).join('&');
+}
+</script>
+{% endblock %}
